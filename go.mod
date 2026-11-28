@@ -2,17 +2,17 @@ module webtyp.com/sse
 
 go 1.26.8
 
-require webtyp.com/fmt v1.0.2
+require webtyp.com/fmt v1.0.4
 
-require webtyp.com/model v0.2.23
+require webtyp.com/model v0.2.26
 
 require (
 	webtyp.com/backoff v0.2.0
-	webtyp.com/events v0.1.0
+	webtyp.com/events v0.1.15
 	webtyp.com/json v0.5.40
-	webtyp.com/router v0.5.0
+	webtyp.com/router v0.5.10
 	webtyp.com/server v0.2.122
-	webtyp.com/time v0.6.5
+	webtyp.com/time v0.6.7
 )
 
 require (
