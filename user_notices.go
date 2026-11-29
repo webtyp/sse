@@ -12,7 +12,10 @@ import (
 var ErrNoSessionUser = fmt.Err("sse: the notices stream needs a signed-in user")
 
 // userChannelPrefix names the channel that holds every connection of one user.
-const userChannelPrefix = "user:"
+const (
+	userChannelPrefix  = "user:"
+	allSignedInChannel = "signed_in"
+)
 
 // UserNotices is the stream that carries notices to signed-in users: each connection joins only the channel of its
 // session's user, and Notify reaches every browser where that user is signed in — nobody else's. A notice carries no
@@ -52,13 +55,22 @@ func (n *UserNotices) Notify(userID, topic string) {
 	n.server.PublishEvent(topic, nil, userChannelPrefix+userID)
 }
 
-// ResolveChannels joins a connection to its session user's channel only (ChannelProvider).
+// NotifyAll sends the notice topic (no data) to every signed-in browser. Each browser then re-reads through its own
+// caller, which enforces permissions and row-level rules as any other read. An empty topic sends nothing.
+func (n *UserNotices) NotifyAll(topic string) {
+	if topic == "" {
+		return
+	}
+	n.server.PublishEvent(topic, nil, allSignedInChannel)
+}
+
+// ResolveChannels joins a connection to its session user's channel and the shared signed-in channel (ChannelProvider).
 func (n *UserNotices) ResolveChannels(ctx router.Context) ([]string, error) {
 	id := ctx.UserID()
 	if id == "" {
 		return nil, ErrNoSessionUser
 	}
-	return []string{userChannelPrefix + id}, nil
+	return []string{userChannelPrefix + id, allSignedInChannel}, nil
 }
 
 var (
