@@ -103,7 +103,7 @@ func (c *SSEClient) Connect() {
 		readyState := c.es.Get("readyState").Int()
 
 		if c.errorHandler != nil {
-			c.errorHandler(fmt.Err("SSE connection error", "readyState", readyState))
+			c.errorHandler(fmt.Err("SSE connection error", "connection state", readyState))
 		}
 
 		if readyState == 2 {

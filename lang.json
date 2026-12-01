@@ -1,0 +1,10 @@
+{
+  "languages": ["es", "zh", "hi", "ar", "pt", "fr", "de", "ru"],
+  "keys": {
+    "SSE connection error": ["Error de conexión SSE", "", "", "", "", "", "", ""],
+    "connection state": ["estado de conexión", "", "", "", "", "", "", ""],
+    "data": ["datos", "", "", "", "", "", "", ""],
+    "event": ["evento", "", "", "", "", "", "", ""],
+    "max reconnect attempts reached": ["se alcanzó el máximo de intentos de reconexión", "", "", "", "", "", "", ""]
+  }
+}
