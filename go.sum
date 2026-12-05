@@ -61,5 +61,5 @@ webtyp.com/securityevent v0.0.2 h1:6C+bh8bOwK023Zv9B963kEpmbYQA8LecGUSueWx4rO4=
 webtyp.com/securityevent v0.0.2/go.mod h1:t4wEU1CUVXt8BDiOLG154DTDcEq4v5lMjR5r8cds9Q0=
 webtyp.com/server v0.2.148 h1:gGIBDM5Sj2mFk8r9J1T/W5ukUxS1lOmKVBo68S+udEA=
 webtyp.com/server v0.2.148/go.mod h1:iRhk/ybiSF1+SAl2Fo6cHq8RoSGWEu6ng8R8fXwMSeA=
-webtyp.com/time v0.6.7 h1:W+V51EaIi1+/wBRYYAwXaMw3CROE7mTg7bAm/UpMRgI=
-webtyp.com/time v0.6.7/go.mod h1:x5ac3DVAdZiNQVP4KYhS+vBSQUejGkDOYJfy4zqSaRQ=
+webtyp.com/time v0.6.8 h1:WEFpKYfg4+HvjcWsx/BIk7rYoTDuMeZtKoKXLz2M8iA=
+webtyp.com/time v0.6.8/go.mod h1:x5ac3DVAdZiNQVP4KYhS+vBSQUejGkDOYJfy4zqSaRQ=
