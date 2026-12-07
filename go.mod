@@ -8,10 +8,10 @@ require webtyp.com/model v0.2.30
 
 require (
 	webtyp.com/backoff v0.2.0
-	webtyp.com/events v0.1.15
+	webtyp.com/events v0.1.17
 	webtyp.com/json v0.5.40
-	webtyp.com/router v0.5.16
-	webtyp.com/server v0.2.148
+	webtyp.com/router v0.5.17
+	webtyp.com/server v0.2.150
 	webtyp.com/time v0.6.8
 )
 

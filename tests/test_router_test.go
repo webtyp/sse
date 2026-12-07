@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"webtyp.com/router"
-	routermock "webtyp.com/router/mock"
+	routermock "webtyp.com/router/backend/mock"
 )
 
 type testRouter struct {
