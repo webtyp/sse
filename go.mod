@@ -4,7 +4,7 @@ go 1.26.8
 
 require webtyp.com/fmt v1.0.4
 
-require webtyp.com/model v0.2.31
+require webtyp.com/model v0.2.32
 
 require (
 	webtyp.com/backoff v0.2.0
