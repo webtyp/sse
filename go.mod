@@ -11,7 +11,7 @@ require (
 	webtyp.com/events v0.1.17
 	webtyp.com/json v0.5.40
 	webtyp.com/router v0.5.22
-	webtyp.com/server v0.2.150
+	webtyp.com/server v0.2.157
 	webtyp.com/time v0.6.8
 )
 
