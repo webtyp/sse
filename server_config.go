@@ -33,4 +33,7 @@ type ServerConfig struct {
 	// Resource is the permission checked when Access is model.AccessGuarded.
 	// Must be empty for the other two levels.
 	Resource model.Resource
+
+	// Log is the optional logger function.
+	Log func(args ...any)
 }

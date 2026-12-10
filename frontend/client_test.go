@@ -1,12 +1,11 @@
-//go:build wasm
-
-package sse_test
+package frontend_test
 
 import (
 	"syscall/js"
 	"testing"
 
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
+	. "webtyp.com/sse/frontend"
 )
 
 func setupMockEventSource() (getInstances func() []js.Value) {
@@ -67,9 +66,7 @@ func makeFakeEvent(eventType, eventID, data string) js.Value {
 func TestClientConnect(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	cfg := &Config{Log: testLog(t)}
-	tSSE := New(cfg)
-	client := tSSE.Client(&ClientConfig{
+	client := NewClient(&sse.ClientConfig{
 		Endpoint: "/events",
 	})
 
@@ -84,11 +81,10 @@ func TestClientConnect(t *testing.T) {
 func TestClientOnMessage(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{Endpoint: "/test"})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/test"})
 
-	var received *SSEMessage
-	client.OnMessage(func(msg *SSEMessage) {
+	var received *sse.SSEMessage
+	client.OnMessage(func(msg *sse.SSEMessage) {
 		received = msg
 	})
 
@@ -121,11 +117,10 @@ func TestClientOnMessage(t *testing.T) {
 func TestClientOnEvent_BeforeConnect(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{Endpoint: "/events"})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"})
 
-	var received *SSEMessage
-	client.OnEvent("chat_room.inbox.u1", func(msg *SSEMessage) {
+	var received *sse.SSEMessage
+	client.OnEvent("chat_room.inbox.u1", func(msg *sse.SSEMessage) {
 		received = msg
 	})
 
@@ -152,8 +147,7 @@ func TestClientOnEvent_BeforeConnect(t *testing.T) {
 func TestClientOnEvent_AfterConnect(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{Endpoint: "/events"})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"})
 
 	client.Connect()
 
@@ -162,8 +156,8 @@ func TestClientOnEvent_AfterConnect(t *testing.T) {
 		t.Fatalf("expected 1 instance, got %d", len(instances))
 	}
 
-	var received *SSEMessage
-	client.OnEvent("dynamic_topic", func(msg *SSEMessage) {
+	var received *sse.SSEMessage
+	client.OnEvent("dynamic_topic", func(msg *sse.SSEMessage) {
 		received = msg
 	})
 
@@ -187,16 +181,15 @@ func TestClientOnEvent_SurvivesReconnect(t *testing.T) {
 		return nil
 	}))
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{
+	client := NewClient(&sse.ClientConfig{
 		Endpoint:             "/events",
 		RetryInterval:        10,
 		MaxRetryDelay:        50,
 		MaxReconnectAttempts: 3,
 	})
 
-	var received *SSEMessage
-	client.OnEvent("reconnect_topic", func(msg *SSEMessage) {
+	var received *sse.SSEMessage
+	client.OnEvent("reconnect_topic", func(msg *sse.SSEMessage) {
 		received = msg
 	})
 
@@ -234,16 +227,15 @@ func TestClientOnEvent_SurvivesReconnect(t *testing.T) {
 func TestClientOnEvent_EventFiltering(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{Endpoint: "/events"})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"})
 
-	var onMessageReceived *SSEMessage
-	var onEventReceived *SSEMessage
+	var onMessageReceived *sse.SSEMessage
+	var onEventReceived *sse.SSEMessage
 
-	client.OnMessage(func(msg *SSEMessage) {
+	client.OnMessage(func(msg *sse.SSEMessage) {
 		onMessageReceived = msg
 	})
-	client.OnEvent("named_event", func(msg *SSEMessage) {
+	client.OnEvent("named_event", func(msg *sse.SSEMessage) {
 		onEventReceived = msg
 	})
 

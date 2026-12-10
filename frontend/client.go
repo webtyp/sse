@@ -1,10 +1,9 @@
-//go:build wasm
-
-package sse
+package frontend
 
 import (
 	"syscall/js"
 	"webtyp.com/backoff"
+	"webtyp.com/sse"
 	"webtyp.com/time"
 
 	"webtyp.com/fmt"
@@ -12,16 +11,15 @@ import (
 
 type eventListener struct {
 	name     string
-	handler  func(msg *SSEMessage)
+	handler  func(msg *sse.SSEMessage)
 	fn       js.Func
 	attached bool
 }
 
 // SSEClient is the SSE client for WASM.
 type SSEClient struct {
-	tinySSE           *tinySSE
-	config            *ClientConfig
-	handler           func(msg *SSEMessage)
+	config            *sse.ClientConfig
+	handler           func(msg *sse.SSEMessage)
 	errorHandler      func(err error)
 	es                js.Value
 	reconnectAttempts int
@@ -29,15 +27,14 @@ type SSEClient struct {
 	listeners         []*eventListener
 }
 
-// Client creates a new SSEClient instance.
-func (t *tinySSE) Client(c *ClientConfig) *SSEClient {
+// NewClient creates a new SSEClient instance.
+func NewClient(c *sse.ClientConfig) *SSEClient {
 	return &SSEClient{
-		tinySSE: t,
-		config:  c,
+		config: c,
 	}
 }
 
-func (c *SSEClient) parseSSEEvent(event js.Value) *SSEMessage {
+func (c *SSEClient) parseSSEEvent(event js.Value) *sse.SSEMessage {
 	c.reconnectAttempts = 0 // Reset on successful message
 
 	dataStr := event.Get("data").String()
@@ -48,7 +45,7 @@ func (c *SSEClient) parseSSEEvent(event js.Value) *SSEMessage {
 		c.lastEventID = eventID
 	}
 
-	return &SSEMessage{
+	return &sse.SSEMessage{
 		Id:    eventID,
 		Event: eventType,
 		Data:  []byte(dataStr),
@@ -59,7 +56,7 @@ func (c *SSEClient) parseSSEEvent(event js.Value) *SSEMessage {
 // (frames published with PublishEvent or through sse.Publisher).
 // OnMessage keeps receiving only unnamed frames. Handlers registered before
 // or after Connect both work, and survive reconnects.
-func (c *SSEClient) OnEvent(name string, handler func(msg *SSEMessage)) {
+func (c *SSEClient) OnEvent(name string, handler func(msg *sse.SSEMessage)) {
 	el := &eventListener{
 		name:    name,
 		handler: handler,
@@ -132,7 +129,7 @@ func (c *SSEClient) Close() {
 }
 
 // OnMessage sets the handler for incoming messages.
-func (c *SSEClient) OnMessage(handler func(msg *SSEMessage)) {
+func (c *SSEClient) OnMessage(handler func(msg *sse.SSEMessage)) {
 	c.handler = handler
 }
 

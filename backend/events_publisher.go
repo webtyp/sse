@@ -1,6 +1,4 @@
-//go:build !wasm
-
-package sse
+package backend
 
 import (
 	"webtyp.com/events"

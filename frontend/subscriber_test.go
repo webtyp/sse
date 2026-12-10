@@ -1,19 +1,17 @@
-//go:build wasm
-
-package sse_test
+package frontend_test
 
 import (
 	"testing"
 
 	"webtyp.com/events"
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
+	. "webtyp.com/sse/frontend"
 )
 
 func TestSubscriber_DeliversTopicWithNilPayload(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{Endpoint: "/events"})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"})
 	sub := Subscriber{Client: client}
 
 	var receivedEvent *events.Event
@@ -55,8 +53,7 @@ func TestSubscriber_DeliversTopicWithNilPayload(t *testing.T) {
 func TestSubscriber_CancelStopsDelivery(t *testing.T) {
 	getInstances := setupMockEventSource()
 
-	tSSE := New(&Config{})
-	client := tSSE.Client(&ClientConfig{Endpoint: "/events"})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"})
 	sub := Subscriber{Client: client}
 
 	var callCount int

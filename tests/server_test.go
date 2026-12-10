@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package sse_test
 
 import (
@@ -9,13 +7,13 @@ import (
 
 	. "webtyp.com/fmt"
 	"webtyp.com/model"
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
+	. "webtyp.com/sse/backend"
 )
 
 func TestMountAPIContractCompiles(t *testing.T) {
-	cfg := &Config{Log: testLog(t)}
-	tSSE := New(cfg)
-	server := tSSE.Server(&ServerConfig{
+	server := NewServer(&sse.ServerConfig{
+		Log: testLog(t),
 		Path:            "/events",
 		Access:          model.AccessPublic,
 		ChannelProvider: &mockChannelProvider{channels: []string{"c"}},
@@ -26,9 +24,7 @@ func TestMountAPIContractCompiles(t *testing.T) {
 }
 
 func TestStreamHandlerNoChannelProvider(t *testing.T) {
-	cfg := &Config{}
-	tSSE := New(cfg)
-	server := tSSE.Server(&ServerConfig{
+	server := NewServer(&sse.ServerConfig{
 		Path:   "/events",
 		Access: model.AccessPublic,
 	}) // sin ChannelProvider
@@ -44,10 +40,8 @@ func TestStreamHandlerNoChannelProvider(t *testing.T) {
 }
 
 func TestStreamHandlerChannelProviderError(t *testing.T) {
-	cfg := &Config{}
-	tSSE := New(cfg)
 	provider := &mockChannelProvider{err: Err("auth failed")}
-	server := tSSE.Server(&ServerConfig{
+	server := NewServer(&sse.ServerConfig{
 		Path:            "/events",
 		Access:          model.AccessPublic,
 		ChannelProvider: provider,
@@ -65,11 +59,9 @@ func TestStreamHandlerChannelProviderError(t *testing.T) {
 }
 
 func TestStreamHandlerPublishEvent(t *testing.T) {
-	cfg := &Config{Log: testLog(t)}
-	tSSE := New(cfg)
-
 	provider := &mockChannelProvider{channels: []string{"test-channel"}}
-	server := tSSE.Server(&ServerConfig{
+	server := NewServer(&sse.ServerConfig{
+		Log:                 testLog(t),
 		Path:                "/events",
 		Access:              model.AccessPublic,
 		ClientChannelBuffer: 10,
@@ -128,11 +120,9 @@ func TestStreamHandlerPublishEvent(t *testing.T) {
 }
 
 func TestStreamHandlerHistoryReplay(t *testing.T) {
-	cfg := &Config{Log: testLog(t)}
-	tSSE := New(cfg)
-
 	provider := &mockChannelProvider{channels: []string{"all"}}
-	server := tSSE.Server(&ServerConfig{
+	server := NewServer(&sse.ServerConfig{
+		Log:                 testLog(t),
 		Path:                "/events",
 		Access:              model.AccessPublic,
 		ClientChannelBuffer: 10,
@@ -183,10 +173,9 @@ func TestStreamHandlerHistoryReplay(t *testing.T) {
 // TestStreamHandlerClearHistory: after ClearHistory a new client is not replayed that channel's old messages, and
 // other channels keep theirs.
 func TestStreamHandlerClearHistory(t *testing.T) {
-	cfg := &Config{Log: testLog(t)}
-	tSSE := New(cfg)
 	provider := &mockChannelProvider{channels: []string{"all", "other"}}
-	server := tSSE.Server(&ServerConfig{
+	server := NewServer(&sse.ServerConfig{
+		Log:                 testLog(t),
 		Path:                "/events",
 		Access:              model.AccessPublic,
 		ClientChannelBuffer: 10,

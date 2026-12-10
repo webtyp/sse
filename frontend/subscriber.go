@@ -1,8 +1,9 @@
-//go:build wasm
+package frontend
 
-package sse
-
-import "webtyp.com/events"
+import (
+	"webtyp.com/events"
+	"webtyp.com/sse"
+)
 
 // Subscriber adapts an *SSEClient to events.Subscriber, the mirror of Publisher.
 //
@@ -23,7 +24,7 @@ func (s *subscription) Cancel() { s.cancelled = true }
 
 func (s Subscriber) Subscribe(topic string, h events.Handler) events.Subscription {
 	sub := &subscription{}
-	s.Client.OnEvent(topic, func(*SSEMessage) {
+	s.Client.OnEvent(topic, func(*sse.SSEMessage) {
 		if sub.cancelled {
 			return
 		}

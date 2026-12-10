@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package sse_test
 
 import (
@@ -7,7 +5,7 @@ import (
 	"time"
 
 	. "webtyp.com/fmt"
-	. "webtyp.com/sse"
+	. "webtyp.com/sse/backend"
 )
 
 const agendaChanged = "clinical_encounter.agenda.changed"

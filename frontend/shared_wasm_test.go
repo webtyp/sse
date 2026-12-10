@@ -1,15 +1,13 @@
-//go:build wasm
-
-package sse_test
+package frontend_test
 
 import (
 	"testing"
 
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
 )
 
 // verifyMessage checks if a message matches expected values.
-func verifyMessage(t *testing.T, msg *SSEMessage, expectedEvent string, expectedData []byte) {
+func verifyMessage(t *testing.T, msg *sse.SSEMessage, expectedEvent string, expectedData []byte) {
 	if msg.Event != expectedEvent {
 		t.Errorf("expected event %q, got %q", expectedEvent, msg.Event)
 	}

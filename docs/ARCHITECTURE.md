@@ -54,36 +54,30 @@ sequenceDiagram
     Server-->>ES: 200 OK (Resumed)
 ```
 
-## File Structure & Build Constraints
+## Package Structure
 
 ```mermaid
 flowchart TB
-    subgraph Shared["Shared Code (wasm & !wasm)"]
-        TINYSSE["tinysse.go\nNew(), Config"]
-        MODELS["models.go\nSSEMessage"]
-        CONFIG["server_config.go\nServerConfig, ModuleName"]
+    subgraph Root["webtyp.com/sse (shared)"]
+        DEF["definition.go\nSSEMessage"]
+        CFG["server_config.go / client_config.go\nServerConfig, ClientConfig, ModuleName"]
+        IFACE["interfaces_server.go\nChannelProvider"]
     end
-    
-    subgraph ServerOnly["//go:build !wasm"]
-        SERVER["server.go\nSSEServer, MountAPI"]
-        HUB["hub.go\nSSEHub Logic"]
-        PUB["events_publisher.go\nPublisher Adapter"]
+
+    subgraph Backend["webtyp.com/sse/backend (server)"]
+        SERVER["server.go\nNewServer, SSEServer, MountAPI"]
+        HUB["hub.go\nhub"]
+        PUB["events_publisher.go\nPublisher"]
+        NOTICES["user_notices.go\nNewUserNotices, UserNotices"]
     end
-    
-    subgraph WASMOnly["//go:build wasm"]
-        CLIENT["client.go\nSSEClient, OnEvent"]
-        SUB["subscriber.go\nSubscriber Adapter"]
+
+    subgraph Frontend["webtyp.com/sse/frontend (browser)"]
+        CLIENT["client.go\nNewClient, SSEClient, OnEvent"]
+        SUB["subscriber.go\nSubscriber"]
     end
-    
-    TINYSSE --> MODELS
-    
-    SERVER --> HUB
-    SERVER --> MODELS
-    HUB --> MODELS
-    PUB --> SERVER
-    
-    CLIENT --> MODELS
-    SUB --> CLIENT
+
+    Backend --> Root
+    Frontend --> Root
 ```
 
 ## Key Design Decisions

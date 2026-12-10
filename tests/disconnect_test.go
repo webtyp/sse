@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package sse_test
 
 import (
@@ -12,6 +10,7 @@ import (
 	"webtyp.com/model"
 	"webtyp.com/server/httpd"
 	"webtyp.com/sse"
+	ssebackend "webtyp.com/sse/backend"
 )
 
 func TestClientDisconnect(t *testing.T) {
@@ -22,7 +21,7 @@ func TestClientDisconnect(t *testing.T) {
 		Access:          model.AccessPublic,
 		ChannelProvider: &mockChannelProvider{channels: []string{"c1"}},
 	}
-	sseServer := sse.New(nil).Server(serverCfg)
+	sseServer := ssebackend.NewServer(serverCfg)
 	sseServer.MountAPI(r)
 
 	ts := httptest.NewServer(mux)

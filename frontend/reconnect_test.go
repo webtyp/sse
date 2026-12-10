@@ -1,13 +1,12 @@
-//go:build wasm
-
-package sse_test
+package frontend_test
 
 import (
 	"syscall/js"
 	"testing"
 
 	"webtyp.com/backoff"
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
+	. "webtyp.com/sse/frontend"
 )
 
 // recordDelays replaces setTimeout with a double that records each delay and never runs the callback.
@@ -29,7 +28,7 @@ func failOnce(es js.Value) {
 func TestClientReconnect_DelayDoublesUpToTheCap(t *testing.T) {
 	getInstances := setupMockEventSource()
 	delays := recordDelays()
-	client := New(&Config{}).Client(&ClientConfig{Endpoint: "/events", RetryInterval: 10, MaxRetryDelay: 50})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events", RetryInterval: 10, MaxRetryDelay: 50})
 	client.Connect()
 	es := getInstances()[0]
 
@@ -51,7 +50,7 @@ func TestClientReconnect_DelayDoublesUpToTheCap(t *testing.T) {
 func TestClientReconnect_InvalidConfigIsReportedNotRetried(t *testing.T) {
 	getInstances := setupMockEventSource()
 	delays := recordDelays()
-	client := New(&Config{}).Client(&ClientConfig{Endpoint: "/events"}) // RetryInterval 0: invalid
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"}) // RetryInterval 0: invalid
 	var errs []error
 	client.OnError(func(err error) { errs = append(errs, err) })
 	client.Connect()
@@ -69,7 +68,7 @@ func TestClientReconnect_InvalidConfigIsReportedNotRetried(t *testing.T) {
 func TestClientReconnect_LongestBelowFirstIsReported(t *testing.T) {
 	getInstances := setupMockEventSource()
 	recordDelays()
-	client := New(&Config{}).Client(&ClientConfig{Endpoint: "/events", RetryInterval: 100, MaxRetryDelay: 10})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events", RetryInterval: 100, MaxRetryDelay: 10})
 	var errs []error
 	client.OnError(func(err error) { errs = append(errs, err) })
 	client.Connect()

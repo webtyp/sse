@@ -1,33 +1,30 @@
-//go:build !wasm
-
-package sse
+package backend
 
 import (
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/sse"
 )
 
 // SSEServer handles Server-Sent Events streaming connections.
 type SSEServer struct {
-	tinySSE *tinySSE
-	config  *ServerConfig
-	hub     *hub
+	config *sse.ServerConfig
+	hub    *hub
 }
 
 var _ router.APIModule = (*SSEServer)(nil)
 
-// Server creates a new SSEServer instance.
-func (t *tinySSE) Server(c *ServerConfig) *SSEServer {
+// NewServer creates a new SSEServer instance.
+func NewServer(c *sse.ServerConfig) *SSEServer {
 	return &SSEServer{
-		tinySSE: t,
-		config:  c,
-		hub:     newHub(t, c),
+		config: c,
+		hub:    newHub(c),
 	}
 }
 
 // ModelName is the module identity (router.APIModule).
 func (s *SSEServer) ModelName() string {
-	return ModuleName
+	return sse.ModuleName
 }
 
 // MountAPI registers the stream route with the configured gate.
@@ -133,7 +130,7 @@ func (s *SSEServer) ClearHistory(channel string) {
 // Publish sends data to a single channel.
 func (s *SSEServer) Publish(data []byte, channel string) {
 	s.hub.broadcast <- &broadcastMessage{
-		msg: &SSEMessage{
+		msg: &sse.SSEMessage{
 			Event: "", // Default
 			Data:  data,
 		},
@@ -144,7 +141,7 @@ func (s *SSEServer) Publish(data []byte, channel string) {
 // PublishEvent sends data with an event type for client-side routing.
 func (s *SSEServer) PublishEvent(event string, data []byte, channels ...string) {
 	s.hub.broadcast <- &broadcastMessage{
-		msg: &SSEMessage{
+		msg: &sse.SSEMessage{
 			Event: event,
 			Data:  data,
 		},

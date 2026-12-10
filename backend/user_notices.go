@@ -1,11 +1,10 @@
-//go:build !wasm
-
-package sse
+package backend
 
 import (
 	"webtyp.com/fmt"
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/sse"
 )
 
 // ErrNoSessionUser refuses a notices connection that carries no signed-in user: a notice is always for one person.
@@ -32,7 +31,7 @@ type UserNotices struct {
 // NewUserNotices builds the notices stream served at path, open only to signed-in users.
 func NewUserNotices(path string) *UserNotices {
 	n := &UserNotices{}
-	n.server = New(&Config{}).Server(&ServerConfig{
+	n.server = NewServer(&sse.ServerConfig{
 		Path:                path,
 		Access:              model.AccessAuthenticated,
 		ChannelProvider:     n,
@@ -42,7 +41,7 @@ func NewUserNotices(path string) *UserNotices {
 }
 
 // ModelName is the module identity (router.APIModule).
-func (n *UserNotices) ModelName() string { return ModuleName }
+func (n *UserNotices) ModelName() string { return sse.ModuleName }
 
 // MountAPI registers the stream route (router.APIModule).
 func (n *UserNotices) MountAPI(r router.Router) { n.server.MountAPI(r) }
@@ -74,6 +73,6 @@ func (n *UserNotices) ResolveChannels(ctx router.Context) ([]string, error) {
 }
 
 var (
-	_ router.APIModule = (*UserNotices)(nil)
-	_ ChannelProvider  = (*UserNotices)(nil)
+	_ router.APIModule    = (*UserNotices)(nil)
+	_ sse.ChannelProvider = (*UserNotices)(nil)
 )

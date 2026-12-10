@@ -5,6 +5,7 @@
     "connection state": ["estado de conexión", "", "", "", "", "", "", ""],
     "data": ["datos", "", "", "", "", "", "", ""],
     "event": ["evento", "", "", "", "", "", "", ""],
-    "max reconnect attempts reached": ["se alcanzó el máximo de intentos de reconexión", "", "", "", "", "", "", ""]
+    "max reconnect attempts reached": ["se alcanzó el máximo de intentos de reconexión", "", "", "", "", "", "", ""],
+    "sse: the notices stream needs a signed-in user": ["", "", "", "", "", "", "", ""]
   }
 }

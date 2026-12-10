@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package sse_test
 
 import (
@@ -8,12 +6,13 @@ import (
 
 	"webtyp.com/model"
 	"webtyp.com/router"
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
+	. "webtyp.com/sse/backend"
 )
 
 func TestMountAPI_AccessPublic(t *testing.T) {
-	tSSE := New(&Config{Log: testLog(t)})
-	srv := tSSE.Server(&ServerConfig{
+	srv := NewServer(&sse.ServerConfig{
+		Log: testLog(t),
 		Path:            "/events",
 		Access:          model.AccessPublic,
 		ChannelProvider: &mockChannelProvider{channels: []string{"all"}},
@@ -37,9 +36,9 @@ func TestMountAPI_AccessPublic(t *testing.T) {
 }
 
 func TestMountAPI_AccessAuthenticated(t *testing.T) {
-	tSSE := New(&Config{Log: testLog(t)})
 	provider := &mockChannelProvider{channels: []string{"user:1"}}
-	srv := tSSE.Server(&ServerConfig{
+	srv := NewServer(&sse.ServerConfig{
+		Log:             testLog(t),
 		Path:            "/stream",
 		Access:          model.AccessAuthenticated,
 		ChannelProvider: provider,
@@ -75,8 +74,8 @@ func TestMountAPI_AccessAuthenticated(t *testing.T) {
 }
 
 func TestMountAPI_AccessGuarded(t *testing.T) {
-	tSSE := New(&Config{Log: testLog(t)})
-	srv := tSSE.Server(&ServerConfig{
+	srv := NewServer(&sse.ServerConfig{
+		Log: testLog(t),
 		Path:            "/guarded-events",
 		Access:          model.AccessGuarded,
 		Resource:        "events",
@@ -104,17 +103,16 @@ func TestMountAPI_AccessGuarded(t *testing.T) {
 }
 
 func TestMountAPI_Panics(t *testing.T) {
-	tSSE := New(&Config{Log: testLog(t)})
 	provider := &mockChannelProvider{channels: []string{"all"}}
 
 	tests := []struct {
 		name        string
-		cfg         *ServerConfig
+		cfg         *sse.ServerConfig
 		expectedErr string
 	}{
 		{
 			name: "missing path",
-			cfg: &ServerConfig{
+			cfg: &sse.ServerConfig{
 				Path:            "",
 				ChannelProvider: provider,
 			},
@@ -122,7 +120,7 @@ func TestMountAPI_Panics(t *testing.T) {
 		},
 		{
 			name: "missing channel provider",
-			cfg: &ServerConfig{
+			cfg: &sse.ServerConfig{
 				Path:            "/events",
 				ChannelProvider: nil,
 			},
@@ -130,7 +128,7 @@ func TestMountAPI_Panics(t *testing.T) {
 		},
 		{
 			name: "guarded missing resource",
-			cfg: &ServerConfig{
+			cfg: &sse.ServerConfig{
 				Path:            "/events",
 				Access:          model.AccessGuarded,
 				Resource:        "",
@@ -140,7 +138,7 @@ func TestMountAPI_Panics(t *testing.T) {
 		},
 		{
 			name: "public with resource",
-			cfg: &ServerConfig{
+			cfg: &sse.ServerConfig{
 				Path:            "/events",
 				Access:          model.AccessPublic,
 				Resource:        "events",
@@ -150,7 +148,7 @@ func TestMountAPI_Panics(t *testing.T) {
 		},
 		{
 			name: "authenticated with resource",
-			cfg: &ServerConfig{
+			cfg: &sse.ServerConfig{
 				Path:            "/events",
 				Access:          model.AccessAuthenticated,
 				Resource:        "events",
@@ -163,7 +161,7 @@ func TestMountAPI_Panics(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var r testRouter
-			srv := tSSE.Server(tt.cfg)
+			srv := NewServer(tt.cfg)
 
 			defer func() {
 				rec := recover()
@@ -185,8 +183,7 @@ func TestMountAPI_Panics(t *testing.T) {
 }
 
 func TestAPIModuleInterfaceCompliance(t *testing.T) {
-	tSSE := New(&Config{})
-	srv := tSSE.Server(&ServerConfig{})
+	srv := NewServer(&sse.ServerConfig{})
 	var _ router.APIModule = srv
 
 	if srv.ModelName() != "sse" {

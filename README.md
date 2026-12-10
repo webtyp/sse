@@ -1,17 +1,15 @@
-# tinysse
+# sse
 <img src="docs/img/badges.svg">
 
-Client and Event Server, SSE (Server-Sent Events) protocol compatible with **Go** (Server) and **TinyGo** (WASM Client).
+Server-Sent Events (SSE) for `webtyp` applications, split by package side: shared contracts in `webtyp.com/sse`, server hub and stream handler in `webtyp.com/sse/backend`, and browser `EventSource` client in `webtyp.com/sse/frontend`.
 
-## Get Started
+## Packages
 
-**Installation**
+- `webtyp.com/sse` — shared message and configuration types (`ServerConfig`, `ClientConfig`, `SSEMessage`, `ChannelProvider`).
+- `webtyp.com/sse/backend` — `NewServer`, `NewUserNotices`, `Publisher`.
+- `webtyp.com/sse/frontend` — `NewClient`, `Subscriber`.
 
-```bash
-go get webtyp.com/sse
-```
-
-**Quick Links**
+## Quick Links
 
 - **[Usage Guide](./docs/USAGE.md)**: How to set up Server and Client.
 - **[Configuration](./docs/CONFIG.md)**: Detailed configuration options.

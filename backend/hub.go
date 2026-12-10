@@ -1,18 +1,16 @@
-//go:build !wasm
-
-package sse
+package backend
 
 import (
 	"bytes"
 	"sync"
 
 	. "webtyp.com/fmt"
+	"webtyp.com/sse"
 )
 
 // hub manages SSE clients and broadcasting.
 type hub struct {
-	tinySSE *tinySSE
-	config  *ServerConfig
+	config *sse.ServerConfig
 
 	// Registered clients.
 	clients map[*clientConnection]bool
@@ -38,12 +36,12 @@ type registerRequest struct {
 }
 
 type broadcastMessage struct {
-	msg      *SSEMessage
+	msg      *sse.SSEMessage
 	channels []string
 }
 
 type historyItem struct {
-	msg      *SSEMessage
+	msg      *sse.SSEMessage
 	channels []string
 }
 
@@ -53,9 +51,8 @@ type clientConnection struct {
 	send     chan []byte
 }
 
-func newHub(t *tinySSE, c *ServerConfig) *hub {
+func newHub(c *sse.ServerConfig) *hub {
 	h := &hub{
-		tinySSE:    t,
 		config:     c,
 		broadcast:  make(chan *broadcastMessage),
 		register:   make(chan registerRequest),
@@ -97,7 +94,9 @@ func (h *hub) run() {
 					select {
 					case client.send <- dataBytes:
 					default:
-						h.tinySSE.log("Dropping message for slow client")
+						if h.config.Log != nil {
+							h.config.Log("Dropping message for slow client")
+						}
 					}
 				}
 			}
@@ -110,7 +109,7 @@ func (h *hub) nextID() string {
 	return Convert(h.lastID).String()
 }
 
-func (h *hub) addToHistory(msg *SSEMessage, channels []string) {
+func (h *hub) addToHistory(msg *sse.SSEMessage, channels []string) {
 	if h.config.HistoryReplayBuffer <= 0 {
 		return
 	}

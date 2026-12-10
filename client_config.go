@@ -1,5 +1,3 @@
-//go:build wasm
-
 package sse
 
 // ClientConfig holds configuration strictly for the Browser/WASM Client.

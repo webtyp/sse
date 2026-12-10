@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package sse_test
 
 import (
@@ -9,7 +7,8 @@ import (
 	"webtyp.com/events"
 	. "webtyp.com/fmt"
 	"webtyp.com/model"
-	. "webtyp.com/sse"
+	"webtyp.com/sse"
+	. "webtyp.com/sse/backend"
 )
 
 type fakePayload struct{ Value string }
@@ -18,8 +17,8 @@ func (p *fakePayload) IsNil() bool                      { return p == nil }
 func (p *fakePayload) EncodeFields(w model.FieldWriter) { w.String("value", p.Value) }
 
 func TestPublisher_PushesTypedEventOverSSE(t *testing.T) {
-	tSSE := New(&Config{Log: testLog(t)})
-	srv := tSSE.Server(&ServerConfig{
+	srv := NewServer(&sse.ServerConfig{
+		Log: testLog(t),
 		Path:                "/events",
 		Access:              model.AccessPublic,
 		ClientChannelBuffer: 10,
@@ -48,8 +47,8 @@ func TestPublisher_PushesTypedEventOverSSE(t *testing.T) {
 }
 
 func TestPublisher_PushesPayloadlessEventOverSSE_FilteringByChannel(t *testing.T) {
-	tSSE := New(&Config{Log: testLog(t)})
-	srv := tSSE.Server(&ServerConfig{
+	srv := NewServer(&sse.ServerConfig{
+		Log: testLog(t),
 		Path:                "/events",
 		Access:              model.AccessPublic,
 		ClientChannelBuffer: 10,
@@ -62,7 +61,7 @@ func TestPublisher_PushesPayloadlessEventOverSSE_FilteringByChannel(t *testing.T
 	srv.MountAPI(&r1)
 
 	// Streamer 2: on a server with provider subscribed to a different channel
-	srvUnsubscribed := tSSE.Server(&ServerConfig{
+	srvUnsubscribed := NewServer(&sse.ServerConfig{
 		Path:                "/events2",
 		Access:              model.AccessPublic,
 		ClientChannelBuffer: 10,
