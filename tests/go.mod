@@ -1,12 +1,12 @@
 module webtyp.com/sse/tests
 
-go 1.26.8
+go 1.27.4
 
 replace webtyp.com/sse => ../
 
 require (
 	webtyp.com/events v0.1.17
-	webtyp.com/fmt v1.0.4
+	webtyp.com/fmt v1.0.5
 	webtyp.com/model v0.2.34
 	webtyp.com/router v0.5.22
 	webtyp.com/server v0.2.157
@@ -31,7 +31,7 @@ require (
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/pwa v0.2.24 // indirect
+	webtyp.com/pwa v0.2.59 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
 	webtyp.com/time v0.6.8 // indirect
 )
