@@ -182,10 +182,7 @@ func TestClientOnEvent_SurvivesReconnect(t *testing.T) {
 	}))
 
 	client := NewClient(&sse.ClientConfig{
-		Endpoint:             "/events",
-		RetryInterval:        10,
-		MaxRetryDelay:        50,
-		MaxReconnectAttempts: 3,
+		Endpoint: "/events",
 	})
 
 	var received *sse.SSEMessage

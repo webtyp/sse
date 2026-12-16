@@ -33,4 +33,8 @@ func (s Subscriber) Subscribe(topic string, h events.Handler) events.Subscriptio
 	return sub
 }
 
+func (s Subscriber) IsConnected() bool { return s.Client.IsConnected() }
+
+func (s Subscriber) OnConnectionChange(fn func(connected bool)) { s.Client.OnConnectionChange(fn) }
+
 var _ events.Subscriber = Subscriber{}

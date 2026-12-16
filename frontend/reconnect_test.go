@@ -4,7 +4,6 @@ import (
 	"syscall/js"
 	"testing"
 
-	"webtyp.com/backoff"
 	"webtyp.com/sse"
 	. "webtyp.com/sse/frontend"
 )
@@ -28,7 +27,7 @@ func failOnce(es js.Value) {
 func TestClientReconnect_DelayDoublesUpToTheCap(t *testing.T) {
 	getInstances := setupMockEventSource()
 	delays := recordDelays()
-	client := NewClient(&sse.ClientConfig{Endpoint: "/events", RetryInterval: 10, MaxRetryDelay: 50})
+	client := NewClient(&sse.ClientConfig{Endpoint: "/events"})
 	client.Connect()
 	es := getInstances()[0]
 
@@ -36,46 +35,13 @@ func TestClientReconnect_DelayDoublesUpToTheCap(t *testing.T) {
 		failOnce(es)
 	}
 
-	want := []int{10, 20, 40, 50}
-	if len(*delays) != len(want) {
-		t.Fatalf("delays = %v, want %v", *delays, want)
+	bounds := [][2]int{{500, 1000}, {1000, 2000}, {2000, 4000}, {4000, 8000}}
+	if len(*delays) != len(bounds) {
+		t.Fatalf("delays = %v, want %d delays", *delays, len(bounds))
 	}
-	for i := range want {
-		if (*delays)[i] != want[i] {
-			t.Fatalf("delays = %v, want %v", *delays, want)
+	for i, b := range bounds {
+		if (*delays)[i] < b[0] || (*delays)[i] >= b[1] {
+			t.Fatalf("delay[%d] = %d ms, want in [%d, %d)", i, (*delays)[i], b[0], b[1])
 		}
-	}
-}
-
-func TestClientReconnect_InvalidConfigIsReportedNotRetried(t *testing.T) {
-	getInstances := setupMockEventSource()
-	delays := recordDelays()
-	client := NewClient(&sse.ClientConfig{Endpoint: "/events"}) // RetryInterval 0: invalid
-	var errs []error
-	client.OnError(func(err error) { errs = append(errs, err) })
-	client.Connect()
-
-	failOnce(getInstances()[0])
-
-	if len(*delays) != 0 {
-		t.Fatalf("an invalid config must not schedule a reconnection, got delays %v", *delays)
-	}
-	if len(errs) != 2 || errs[1] != backoff.ErrFirstDelayNotPositive {
-		t.Fatalf("errors = %v, want the connection error then backoff.ErrFirstDelayNotPositive", errs)
-	}
-}
-
-func TestClientReconnect_LongestBelowFirstIsReported(t *testing.T) {
-	getInstances := setupMockEventSource()
-	recordDelays()
-	client := NewClient(&sse.ClientConfig{Endpoint: "/events", RetryInterval: 100, MaxRetryDelay: 10})
-	var errs []error
-	client.OnError(func(err error) { errs = append(errs, err) })
-	client.Connect()
-
-	failOnce(getInstances()[0])
-
-	if len(errs) != 2 || errs[1] != backoff.ErrLongestBelowFirst {
-		t.Fatalf("errors = %v, want the connection error then backoff.ErrLongestBelowFirst", errs)
 	}
 }

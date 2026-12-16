@@ -7,7 +7,7 @@ Server-Sent Events (SSE) for `webtyp` applications, split by package side: share
 
 - `webtyp.com/sse` — shared message and configuration types (`ServerConfig`, `ClientConfig`, `SSEMessage`, `ChannelProvider`).
 - `webtyp.com/sse/backend` — `NewServer`, `NewUserNotices`, `Publisher`.
-- `webtyp.com/sse/frontend` — `NewClient`, `Subscriber`.
+- `webtyp.com/sse/frontend` — `NewClient`, `Subscriber` (also exposes `IsConnected()` and `OnConnectionChange(func(bool))` for connection status).
 
 ## Quick Links
 

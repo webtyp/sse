@@ -109,10 +109,7 @@ func main() {
 
 	// 2. Client Config
 	clientCfg := &sse.ClientConfig{
-		Endpoint:             "/events",
-		RetryInterval:        1000, // 1 second
-		MaxRetryDelay:        5000,
-		MaxReconnectAttempts: 10,
+		Endpoint: "/events",
 	}
 
 	// 3. Initialize Client
@@ -170,4 +167,4 @@ subscription.Cancel() // e.g. when the component unmounts: no more deliveries to
 
 ### 4. Reconnection
 
-The library handles reconnection automatically based on `RetryInterval`. It also respects `Last-Event-ID` to resume the stream, ensuring no data loss during brief disconnects. Registered `OnEvent` listeners automatically re-attach to the new connection.
+The library handles reconnection automatically using `backoff.WaitBeforeCallingServerAgain`. It also respects `Last-Event-ID` to resume the stream, ensuring no data loss during brief disconnects. Registered `OnEvent` listeners automatically re-attach to the new connection.

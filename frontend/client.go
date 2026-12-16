@@ -22,9 +22,11 @@ type SSEClient struct {
 	handler           func(msg *sse.SSEMessage)
 	errorHandler      func(err error)
 	es                js.Value
-	reconnectAttempts int
-	lastEventID       string
-	listeners         []*eventListener
+	reconnectAttempts   int
+	lastEventID         string
+	listeners           []*eventListener
+	connected           bool
+	connectionListeners []func(connected bool)
 }
 
 // NewClient creates a new SSEClient instance.
@@ -97,6 +99,7 @@ func (c *SSEClient) Connect() {
 	}))
 
 	c.es.Set("onerror", js.FuncOf(func(this js.Value, args []js.Value) interface{} {
+		c.setConnected(false)
 		readyState := c.es.Get("readyState").Int()
 
 		if c.errorHandler != nil {
@@ -111,6 +114,7 @@ func (c *SSEClient) Connect() {
 
 	c.es.Set("onopen", js.FuncOf(func(this js.Value, args []js.Value) interface{} {
 		c.reconnectAttempts = 0
+		c.setConnected(true)
 		return nil
 	}))
 
@@ -138,23 +142,28 @@ func (c *SSEClient) OnError(handler func(err error)) {
 	c.errorHandler = handler
 }
 
+// IsConnected reports whether the stream to the server is open now.
+func (c *SSEClient) IsConnected() bool { return c.connected }
+
+// OnConnectionChange calls fn each time the stream opens or drops (never twice in a row with the same value).
+func (c *SSEClient) OnConnectionChange(fn func(connected bool)) {
+	c.connectionListeners = append(c.connectionListeners, fn)
+}
+
+func (c *SSEClient) setConnected(connected bool) {
+	if c.connected == connected {
+		return
+	}
+	c.connected = connected
+	for _, fn := range c.connectionListeners {
+		fn(connected)
+	}
+}
+
 func (c *SSEClient) reconnect() {
 	c.Close()
 
-	if c.config.MaxReconnectAttempts > 0 && c.reconnectAttempts >= c.config.MaxReconnectAttempts {
-		if c.errorHandler != nil {
-			c.errorHandler(fmt.Err("max reconnect attempts reached"))
-		}
-		return
-	}
-
-	delay, err := c.reconnectDelay()
-	if err != nil {
-		if c.errorHandler != nil {
-			c.errorHandler(err)
-		}
-		return
-	}
+	delay := c.reconnectDelay()
 
 	js.Global().Call("setTimeout", js.FuncOf(func(this js.Value, args []js.Value) interface{} {
 		c.Connect()
@@ -164,17 +173,8 @@ func (c *SSEClient) reconnect() {
 	c.reconnectAttempts++
 }
 
-// reconnectDelay answers, in milliseconds, how long to wait before the next reconnection: the delay doubles after each
-// failed attempt, from RetryInterval up to MaxRetryDelay (the policy is webtyp.com/backoff). An invalid pair of values
-// is an error: it is never replaced by a default.
-func (c *SSEClient) reconnectDelay() (int, error) {
-	policy, err := backoff.New(time.Duration(c.config.RetryInterval)*time.Millisecond, time.Duration(c.config.MaxRetryDelay)*time.Millisecond)
-	if err != nil {
-		return 0, err
-	}
-	wait, err := policy.DelayAfter(int64(c.reconnectAttempts) + 1)
-	if err != nil {
-		return 0, err
-	}
-	return int(wait.Milliseconds()), nil
+// reconnectDelay answers, in milliseconds, how long to wait before the next reconnection (D26: the framework's
+// one wait towards the server, spread at random).
+func (c *SSEClient) reconnectDelay() int {
+	return int(backoff.WaitBeforeCallingServerAgain(int64(c.reconnectAttempts)+1) / time.Millisecond)
 }

@@ -15,6 +15,10 @@ require (
 )
 
 require (
+	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 )
+
+replace webtyp.com/backoff => ../backoff
