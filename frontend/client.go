@@ -29,10 +29,13 @@ type SSEClient struct {
 	connectionListeners []func(connected bool)
 }
 
-// NewClient creates a new SSEClient instance.
+// NewClient creates a new SSEClient instance. It starts optimistic (connected = true)
+// because the page just loaded from the server: only an actual error marks it disconnected,
+// avoiding a false "Reconnecting…" flash during the initial EventSource handshake.
 func NewClient(c *sse.ClientConfig) *SSEClient {
 	return &SSEClient{
-		config: c,
+		config:    c,
+		connected: true,
 	}
 }
 
@@ -106,7 +109,7 @@ func (c *SSEClient) Connect() {
 			c.errorHandler(fmt.Err("SSE connection error", "connection state", readyState))
 		}
 
-		if readyState == 2 {
+		if readyState == 0 || readyState == 2 {
 			c.reconnect()
 		}
 		return nil
