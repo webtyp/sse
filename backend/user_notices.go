@@ -46,6 +46,9 @@ func (n *UserNotices) ModelName() string { return sse.ModuleName }
 // MountAPI registers the stream route (router.APIModule).
 func (n *UserNotices) MountAPI(r router.Router) { n.server.MountAPI(r) }
 
+// OpenStreamCount is how many streams are open now.
+func (n *UserNotices) OpenStreamCount() int { return n.server.OpenStreamCount() }
+
 // Notify sends the notice topic to every browser where userID is signed in. An empty user or topic sends nothing.
 func (n *UserNotices) Notify(userID, topic string) {
 	if userID == "" || topic == "" {

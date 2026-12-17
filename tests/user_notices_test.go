@@ -43,3 +43,34 @@ func TestUserNotices_RefuseAConnectionWithoutUser(t *testing.T) {
 		t.Fatalf("err = %v, want ErrNoSessionUser", err)
 	}
 }
+
+func waitOpenStreams(t *testing.T, notices *UserNotices, want int) {
+	t.Helper()
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		if notices.OpenStreamCount() == want {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("OpenStreamCount() = %d, want %d", notices.OpenStreamCount(), want)
+}
+
+func TestUserNotices_OpenStreamCount(t *testing.T) {
+	notices := NewUserNotices("/notices")
+	var r testRouter
+	notices.MountAPI(&r)
+
+	s1 := newMockStreamer("GET", "/notices")
+	s1.SetUserID("u1")
+	s2 := newMockStreamer("GET", "/notices")
+	s2.SetUserID("u2")
+	defer close(s2.done)
+
+	go r.Invoke("GET", "/notices", s1)
+	go r.Invoke("GET", "/notices", s2)
+	waitOpenStreams(t, notices, 2)
+
+	close(s1.done)
+	waitOpenStreams(t, notices, 1)
+}

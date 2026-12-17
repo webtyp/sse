@@ -22,6 +22,11 @@ func NewServer(c *sse.ServerConfig) *SSEServer {
 	}
 }
 
+// OpenStreamCount is how many streams are open now.
+func (s *SSEServer) OpenStreamCount() int {
+	return int(s.hub.openStreams.Load())
+}
+
 // ModelName is the module identity (router.APIModule).
 func (s *SSEServer) ModelName() string {
 	return sse.ModuleName

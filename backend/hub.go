@@ -3,6 +3,7 @@ package backend
 import (
 	"bytes"
 	"sync"
+	"sync/atomic"
 
 	. "webtyp.com/fmt"
 	"webtyp.com/sse"
@@ -13,7 +14,8 @@ type hub struct {
 	config *sse.ServerConfig
 
 	// Registered clients.
-	clients map[*clientConnection]bool
+	clients     map[*clientConnection]bool
+	openStreams atomic.Int64
 
 	// Inbound messages from the clients.
 	broadcast chan *broadcastMessage
@@ -69,11 +71,13 @@ func (h *hub) run() {
 		select {
 		case req := <-h.register:
 			h.clients[req.client] = true
+			h.openStreams.Add(1)
 			h.replayHistory(req.client, req.lastEventID)
 
 		case client := <-h.unregister:
 			if _, ok := h.clients[client]; ok {
 				delete(h.clients, client)
+				h.openStreams.Add(-1)
 				close(client.send)
 			}
 

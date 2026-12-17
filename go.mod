@@ -7,7 +7,7 @@ require webtyp.com/fmt v1.0.4
 require webtyp.com/model v0.2.34
 
 require (
-	webtyp.com/backoff v0.2.0
+	webtyp.com/backoff v0.2.4
 	webtyp.com/events v0.1.17
 	webtyp.com/json v0.5.40
 	webtyp.com/router v0.5.22
@@ -20,5 +20,3 @@ require (
 	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 )
-
-replace webtyp.com/backoff => ../backoff
