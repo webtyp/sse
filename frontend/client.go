@@ -1,8 +1,8 @@
 package frontend
 
 import (
-	"syscall/js"
 	"webtyp.com/backoff"
+	"webtyp.com/js"
 	"webtyp.com/sse"
 	"webtyp.com/time"
 

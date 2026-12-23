@@ -1,10 +1,21 @@
 package backend
 
 import (
+	"time"
+
 	"webtyp.com/model"
 	"webtyp.com/router"
 	"webtyp.com/sse"
 )
+
+const (
+	initialComment   = ": ok\n\n"
+	heartbeatComment = ":\n\n"
+)
+
+// heartbeatInterval is how often an idle SSE stream writes a keep-alive comment
+// so reverse proxies (Cloudflare's 100 s read timeout, nginx) keep the stream open.
+var heartbeatInterval = 25 * time.Second
 
 // SSEServer handles Server-Sent Events streaming connections.
 type SSEServer struct {
@@ -82,9 +93,14 @@ func (s *SSEServer) streamHandler() router.StreamFunc {
 		// 2. Set SSE headers
 		st.SetHeader("Content-Type", "text/event-stream")
 		st.SetHeader("Cache-Control", "no-cache")
+		st.SetHeader("X-Accel-Buffering", "no")
 
-		// 3. Flush headers so the client knows the connection is open
+		// 3. Flush headers and an initial comment so proxies (Cloudflare, nginx)
+		// see response bytes immediately and do not time out with 524 on quiet streams.
 		st.WriteStatus(200)
+		if _, err := st.Write([]byte(initialComment)); err != nil {
+			return
+		}
 		st.Flush()
 
 		// 4. Create client connection
@@ -106,11 +122,19 @@ func (s *SSEServer) streamHandler() router.StreamFunc {
 			s.hub.unregister <- client
 		}()
 
+		ticker := time.NewTicker(heartbeatInterval)
+		defer ticker.Stop()
+
 		// 5. Loop: push messages until the client disconnects (Done() or Write error) or hub closes send
 		for {
 			select {
 			case <-st.Done():
 				return
+			case <-ticker.C:
+				if _, err := st.Write([]byte(heartbeatComment)); err != nil {
+					return
+				}
+				st.Flush()
 			case msg, ok := <-client.send:
 				if !ok {
 					return

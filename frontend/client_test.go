@@ -1,9 +1,9 @@
 package frontend_test
 
 import (
-	"syscall/js"
 	"testing"
 
+	"webtyp.com/js"
 	"webtyp.com/sse"
 	. "webtyp.com/sse/frontend"
 )
