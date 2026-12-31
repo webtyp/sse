@@ -9,7 +9,7 @@ require (
 	webtyp.com/fmt v1.0.6
 	webtyp.com/model v0.3.2
 	webtyp.com/router v0.5.34
-	webtyp.com/server v0.2.189
+	webtyp.com/server v0.2.190
 	webtyp.com/sse v0.2.86
 )
 
