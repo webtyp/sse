@@ -4,7 +4,7 @@ go 1.26.8
 
 require webtyp.com/fmt v1.0.6
 
-require webtyp.com/model v0.3.0
+require webtyp.com/model v0.3.2
 
 require (
 	webtyp.com/backoff v0.2.9
@@ -20,9 +20,9 @@ require (
 )
 
 require (
-	webtyp.com/base64 v0.0.6 // indirect
+	webtyp.com/base64 v0.0.7 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
-	webtyp.com/escape v0.1.0 // indirect
+	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/js v0.1.15
 )

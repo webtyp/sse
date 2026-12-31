@@ -10,7 +10,7 @@ require (
 	webtyp.com/model v0.3.2
 	webtyp.com/router v0.5.34
 	webtyp.com/server v0.2.189
-	webtyp.com/sse v0.2.85
+	webtyp.com/sse v0.2.86
 )
 
 require (
