@@ -9,7 +9,7 @@ require (
 	webtyp.com/fmt v1.0.6
 	webtyp.com/model v0.3.0
 	webtyp.com/router v0.5.34
-	webtyp.com/server v0.2.183
+	webtyp.com/server v0.2.187
 	webtyp.com/sse v0.2.85
 )
 
@@ -27,22 +27,22 @@ require (
 	golang.org/x/text v0.38.0 // indirect
 	golang.org/x/tools v0.45.0 // indirect
 	howett.net/plist v1.0.0 // indirect
-	webtyp.com/await v0.1.4 // indirect
+	webtyp.com/await v0.1.5 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/components v0.9.7 // indirect
 	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/device v0.1.7 // indirect
-	webtyp.com/dom v0.13.49 // indirect
-	webtyp.com/env v0.1.13 // indirect
-	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/html v0.0.42 // indirect
+	webtyp.com/device v0.1.9 // indirect
+	webtyp.com/dom v0.13.50 // indirect
+	webtyp.com/env v0.1.15 // indirect
+	webtyp.com/escape v0.1.2 // indirect
+	webtyp.com/html v0.0.46 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/keyring v0.2.17 // indirect
+	webtyp.com/keyring v0.2.20 // indirect
 	webtyp.com/lang v0.1.31 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/pwa v0.3.2 // indirect
+	webtyp.com/pwa v0.3.6 // indirect
 	webtyp.com/securityevent v0.0.18 // indirect
 	webtyp.com/time v0.7.2 // indirect
 	webtyp.com/widget v0.6.62 // indirect
