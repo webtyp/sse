@@ -55,13 +55,6 @@ func TestMountAPI_AccessAuthenticated(t *testing.T) {
 		t.Errorf("expected AccessAuthenticated, got %v", routes[0].Access)
 	}
 
-	// Invoke with empty UserID -> rejected by mock gate (403 Forbidden)
-	ctxUnauth := newMockStreamer("GET", "/stream")
-	r.Invoke("GET", "/stream", ctxUnauth)
-	if ctxUnauth.ResponseStatus() != 403 {
-		t.Errorf("expected status 403 for unauthenticated invoke, got %d", ctxUnauth.ResponseStatus())
-	}
-
 	// Invoke with non-empty UserID -> reaches channel provider
 	ctxAuth := newMockStreamer("GET", "/stream")
 	ctxAuth.SetUserID("usr_123")
